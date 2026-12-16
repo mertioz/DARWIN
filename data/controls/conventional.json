@@ -1,0 +1,7 @@
+{
+  "numpy": "2.5.5",
+  "sklearn": "1.10.0",
+  "grammar_size": 3239,
+  "n": 64,
+  "seconds": 71.56
+}

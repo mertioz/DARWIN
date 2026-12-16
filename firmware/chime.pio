@@ -1,0 +1,36 @@
+; State clock 86400 Hz. Bits 0..7 give periods minus one. Bit 8 selects
+; 50% (strong) or 25% (quiet). Both paths are exactly 32 ticks per period.
+; Each individual tone terminates low even when the CPU stops responding.
+.program chime
+.wrap_target
+entry:
+    set pins, 0
+    pull block
+    out x, 8
+    out y, 1
+    jmp !y quiet
+strong:
+    set pins, 1 [14]
+    jmp pin strong_ok
+fault:
+    set pins, 0
+    mov isr, null
+    push noblock
+    jmp entry
+strong_ok:
+    set pins, 0 [13]
+    jmp pin fault
+    jmp x-- strong
+    jmp complete
+quiet:
+    set pins, 1 [6]
+    jmp pin quiet_ok
+    jmp fault
+quiet_ok:
+    set pins, 0 [21]
+    jmp pin fault
+    jmp x-- quiet
+complete:
+    mov isr, ~null
+    push noblock
+.wrap

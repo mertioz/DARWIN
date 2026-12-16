@@ -1,0 +1,38 @@
+name: DARWIN
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    name: Engine and recovery (${{ matrix.cc }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/native.py --cc ${{ matrix.cc }} --test
+      - run: build/host/lab run 0x6d31ac47 128 > build/short.ndjson
+      - run: sha256sum --check data/SHA256SUMS
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python3 tools/replay.py examples/programme-113162754.json
+      - run: python3 tools/replay.py examples/programme-213732612.json
+      - run: python3 research/exhaustive.py --published && python3 research/interpret.py --published
+      - run: node --check host/web/app.js
+      - run: bash -n ops/prepare-pi.sh
+  firmware:
+    name: Pico 2 W firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tools/build-linux.sh
+      - run: python3 tests/test_chime.py -v

@@ -1,0 +1,224 @@
+{
+  "serial": 136,
+  "id": 113162754,
+  "scores": {
+    "train": [
+      10000,
+      7360,
+      10000,
+      9588,
+      8007,
+      10000,
+      7083,
+      8863
+    ],
+    "iid": [
+      10000,
+      7396,
+      10000,
+      9361,
+      8434,
+      10000,
+      7083,
+      8896
+    ],
+    "ood": [
+      10000,
+      7583,
+      10000,
+      7479,
+      4936,
+      10000,
+      3750,
+      7678
+    ],
+    "no_memory": 6312,
+    "proof": 8350
+  },
+  "results": {
+    "logic": {
+      "pass_all": true,
+      "correct": 32,
+      "n": 32,
+      "hidden_correct": 8,
+      "errors": []
+    },
+    "recall": {
+      "pass_all": false,
+      "states": 41,
+      "transitions": 1192,
+      "scored": 576,
+      "failing": 192,
+      "first_counterexample": {
+        "inputs": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "required": 0,
+        "obtained": 1,
+        "memory": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "context": [
+          0,
+          1
+        ]
+      }
+    },
+    "prediction": {
+      "pass_all": true,
+      "states": 23,
+      "transitions": 416,
+      "scored": 352,
+      "failing": 0,
+      "first_counterexample": null
+    },
+    "adaptation_rule": {
+      "pass_all": true,
+      "states": 25,
+      "transitions": 800,
+      "scored": 768,
+      "failing": 0,
+      "first_counterexample": null
+    },
+    "paths2": {
+      "pass_all": false,
+      "states": 18,
+      "transitions": 144,
+      "scored": 72,
+      "failing": 12,
+      "first_counterexample": {
+        "inputs": [
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "required": 1,
+        "obtained": 0,
+        "memory": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "context": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "paths4": {
+      "pass_all": false,
+      "states": 58,
+      "transitions": 464,
+      "scored": 144,
+      "failing": 72,
+      "first_counterexample": {
+        "inputs": [
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "required": 1,
+        "obtained": 0,
+        "memory": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "context": [
+          3,
+          0,
+          0
+        ]
+      }
+    },
+    "relation": {
+      "pass_all": true,
+      "correct": 32,
+      "n": 32,
+      "hidden_correct": 8,
+      "errors": []
+    },
+    "challenge": {
+      "pass_all": false,
+      "correct": 20,
+      "n": 32,
+      "hidden_correct": 3,
+      "errors": [
+        0,
+        1,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        25,
+        27,
+        28,
+        30
+      ]
+    }
+  }
+}

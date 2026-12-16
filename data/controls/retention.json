@@ -1,0 +1,15 @@
+{
+  "input_summaries": 360000,
+  "counts": {
+    "series": 320000,
+    "raw": 30000,
+    "finals": 30000,
+    "health": 120000,
+    "events": 0
+  },
+  "peak_bytes": 292478976,
+  "limit": 402653184,
+  "blob_mean": 2594.7933333333335,
+  "integrity": "ok",
+  "duration": 21.062
+}

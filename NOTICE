@@ -1,0 +1,10 @@
+DARWIN
+Copyright 2026 mertioz and DARWIN contributors
+
+Original code and documentation are provided under the Apache License,
+Version 2.0. See LICENSE and THIRD_PARTY.md.
+
+The observatory includes Manrope, copyright 2018 The Manrope Project Authors,
+and IBM Plex Mono, copyright 2017 IBM Corp. Both fonts are distributed
+under the SIL Open Font License, Version 1.1. The respective notices and
+license texts are included in docs/licenses/.

@@ -1,0 +1,12 @@
+{
+  "n": 64,
+  "variants": {
+    "reference": 0,
+    "no_grafts": 1,
+    "no_restart": 2,
+    "one_elite": 4,
+    "simple": 7
+  },
+  "variant_source_sha256": "9a274b318219458b16972ec566ed359aba391823fe346506c9338b5c8cb83815",
+  "seconds": 342.2
+}

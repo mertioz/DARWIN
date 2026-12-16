@@ -1,0 +1,47 @@
+{
+  "generated": 100000,
+  "python_rechecks": 1568,
+  "first_1024_unique": 716,
+  "grammar": 3239,
+  "version_counts": {
+    "1": 3234,
+    "2": 5
+  },
+  "stages": {
+    "0": {
+      "generated": 25768,
+      "distinct": 3169,
+      "distinct_new": 0,
+      "unique_first_1000": 705,
+      "all_five_inputs": 25768
+    },
+    "8": {
+      "generated": 2304,
+      "distinct": 2286,
+      "distinct_new": 2267,
+      "unique_first_1000": 994,
+      "all_five_inputs": 2304
+    },
+    "16": {
+      "generated": 9216,
+      "distinct": 9211,
+      "distinct_new": 9200,
+      "unique_first_1000": 1000,
+      "all_five_inputs": 9216
+    },
+    "24": {
+      "generated": 36864,
+      "distinct": 36864,
+      "distinct_new": 36859,
+      "unique_first_1000": 1000,
+      "all_five_inputs": 36864
+    },
+    "36": {
+      "generated": 25848,
+      "distinct": 25847,
+      "distinct_new": 25847,
+      "unique_first_1000": 1000,
+      "all_five_inputs": 25848
+    }
+  }
+}

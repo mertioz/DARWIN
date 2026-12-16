@@ -1,0 +1,70 @@
+{
+  "cursor": 430,
+  "board": "Raspberry Pi Pico 2 W",
+  "source": "RP2350",
+  "date": "2026-12-16",
+  "status": {
+    "type": "status",
+    "version": 65537,
+    "firmware": "1.4.0",
+    "seed": 1831971911,
+    "serial": 430,
+    "audit_revision": 2,
+    "gen": 2813268,
+    "period": 32768,
+    "sys_hz": 150000000,
+    "uptime_ms": 9201732,
+    "boot_ms": 3976328,
+    "active_us": 8917522135,
+    "program_bytes": 320128,
+    "ram_static": 212720,
+    "bench_crc": [
+      1401623899,
+      1401623899
+    ],
+    "bench_us": 212740,
+    "bench_evals": 2048,
+    "arms": [
+      {
+        "births": 22508896,
+        "evals": 22770807,
+        "promotions": 466643,
+        "refreshes": 2747,
+        "restarts": 12490,
+        "grafts": 11999,
+        "inherited": 8075,
+        "stale": 26672,
+        "train": [
+          10000,
+          7442,
+          10000,
+          9531,
+          10000,
+          10000,
+          8333,
+          9329
+        ]
+      },
+      {
+        "births": 22508896,
+        "evals": 22761573,
+        "promotions": 558619,
+        "refreshes": 2662,
+        "restarts": 9164,
+        "grafts": 14895,
+        "inherited": 0,
+        "stale": 1056,
+        "train": [
+          7917,
+          5052,
+          7344,
+          6406,
+          8310,
+          10000,
+          8333,
+          7623
+        ]
+      }
+    ]
+  }
+}

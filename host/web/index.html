@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="referrer" content="no-referrer">
+  <title>Vue d’ensemble</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Accéder au contenu</a>
+  <div id="login" class="login" hidden>
+    <div class="loginBox">
+      <h1>Accès privé</h1>
+      <p>Utilisez le lanceur du PC associé ou saisissez la clé d’accès.</p>
+      <form id="auth" autocomplete="off">
+        <label for="key">Clé de l’observatoire</label>
+        <input id="key" type="password" maxlength="64" required autocomplete="off" spellcheck="false">
+        <button class="primary" type="submit">Accéder au laboratoire</button>
+      </form>
+      <p role="alert" id="authError"></p>
+    </div>
+  </div>
+  <div id="shell" class="shell" hidden>
+    <aside id="side">
+      <button id="closeMenu" aria-label="Fermer la navigation">Fermer</button>
+      <nav id="nav" aria-label="Sections"></nav>
+      <div class="bottom">
+        <button id="protocol" data-page="protocol">Protocole</button>
+        <button id="logout">Verrouiller</button>
+      </div>
+    </aside>
+    <div id="shade" hidden></div>
+    <div class="workspace">
+      <header>
+        <div class="topLeft">
+          <button id="menu" aria-label="Ouvrir la navigation"></button>
+          <div class="run" id="run"></div><span class="time" id="time"></span>
+        </div>
+        <div class="actions">
+          <button id="silence" class="button" data-sound="stop" hidden>Arrêter le son</button>
+          <button id="sound" class="soundTop" title="Son des découvertes" aria-label="Son des découvertes"></button>
+          <button id="save" class="button" title="Créer une sauvegarde"></button>
+          <button id="toggle" class="button primary"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div role="status" id="notice" hidden></div>
+        <div id="view"><div class="waiting">Lecture du dernier relevé…</div></div>
+      </main>
+      <footer id="footer"></footer>
+    </div>
+  </div>
+  <dialog id="modal"><div id="modalBody"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

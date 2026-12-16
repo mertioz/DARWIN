@@ -1,0 +1,6 @@
+{
+  "ssh": "darwin-pi",
+  "hostname": "lab-pi",
+  "usb": "1-1",
+  "serial": "REPLACE_WITH_16_HEX_DIGITS"
+}
