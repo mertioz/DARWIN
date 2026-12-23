@@ -46,7 +46,11 @@ static void test_birth(Island *s,Workspace *w,Individual *who,unsigned focus) {
     who->cost=plan.cost; who->used=plan.n; who->registers=plan.uses;
     Cell c={0};
     c.who=*who;
-    c.train=evaluate(&who->g,&plan,w->train,DW_TRAIN_BATCHES,true);
+    const Deck *decks=w->train;
+#ifdef DW_V2
+    if (!s->arm && who->birth!=FOUNDER) decks=w->augmented;
+#endif
+    c.train=evaluate(&who->g,&plan,decks,DW_TRAIN_BATCHES,true);
     s->births++; s->evals++;
     bool entered=insert(s,&c,focus);
     if (focus!=DW_GENERAL) entered|=insert(s,&c,DW_GENERAL);
@@ -60,20 +64,40 @@ static uint64_t birth_id(const Island *s,unsigned ix) {
     return (s->gen<<7)+(s->arm*64u)+ix+1u;
 }
 
+#ifdef DW_V2
+static const Individual *select_parent(Island *s,unsigned focus);
+static void diversify(Island *s,unsigned focus);
+#include "../v2/search.inc"
+#endif
+
 static void refresh(Island *s,Workspace *w) {
     s->refreshes++;
     for (unsigned k=0;k<DW_CELLS;k++) {
         Cell *c=s->cell+k;
         if (!c->who.id) continue;
         Plan plan=compile_plan(&c->who.g);
-        c->train=evaluate(&c->who.g,&plan,w->train,DW_TRAIN_BATCHES,true);
+#ifdef DW_V2
+        if (!s->arm && k/WIDTH<DW_GENERAL) {
+            unsigned f=k/WIDTH;
+            c->train=(Score){0};
+            c->train.acc[f]=single_task(&c->who.g,&plan,f,w->train,w->augmented+1);
+        } else if (!s->arm) {
+            c->train=evaluate(&c->who.g,&plan,w->augmented,2,true);
+        } else
+#endif
+            c->train=evaluate(&c->who.g,&plan,w->train,DW_TRAIN_BATCHES,true);
         s->evals++;
     }
     for (unsigned f=0;f<DW_FOCI;f++) rank_best(s,f);
 }
 
 static void start_epoch(Island *s,Workspace *w) {
+#ifdef DW_V2
+    /* B runs the original inheriting V1 arm (only IDs differ). */
+    if (s->control || !s->gen) {
+#else
     if (s->arm==1 || s->control || !s->gen) {
+#endif
         memset(s->cell,0,sizeof(s->cell));
         memset(s->best,0xff,sizeof(s->best));
     } else {
@@ -84,8 +108,7 @@ static void start_epoch(Island *s,Workspace *w) {
         s->last_improved[f]=s->gen;
         s->record[f]=s->best[f]==NONE ? 0 : quality(&s->cell[s->best[f]].train,f);
     }
-    /* Identical founders and RNG starts in both arms. At epoch 0 the two
-       cores must agree on all phenotypes. Only A carries previous cells. */
+    /* Identical founders and RNG starts in both arms. */
     s->rng=epoch_seed(s->seed^0xad213ea9u,s->gen/DW_EPOCH);
     for (unsigned i=0;i<DW_FOCI*DW_FAMILIES;i++) {
         Individual who={0};
@@ -124,9 +147,15 @@ void island_steps(Island *s,Workspace *w,unsigned count) {
     for (unsigned step=0;step<count;step++) {
         if (s->gen%DW_REFRESH==0 || !w->valid || w->prepared!=s->gen/DW_REFRESH) {
             prepare(w,s->seed,s->gen);
+#ifdef DW_V2
+            if (!s->arm) curriculum(w,s->seed);
+#endif
             if (s->gen && s->gen%DW_EPOCH==0) start_epoch(s,w);
             else if (s->gen && s->gen%DW_REFRESH==0) refresh(s,w);
         }
+#ifdef DW_V2
+        if (!s->arm) { cumulative_step(s,w); continue; }
+#endif
         for (unsigned j=0;j<DW_BATCH;j++) {
             unsigned focus=(unsigned)(s->gen+j)%DW_FOCI;
             uint64_t idle=s->gen-s->last_improved[focus];
@@ -192,6 +221,9 @@ void survey(const Island *s,Workspace *w,Survey *m) {
         if (j==m->unique) seen[m->unique++]=sig;
     }
     for (unsigned f=0;f<DW_FOCI;f++) m->champions[f]=s->cell[s->best[f]];
+#ifdef DW_V2
+    if (!s->arm) export_skills(s,w,m);
+#endif
     audit_leaders(m,s->seed);
 }
 
@@ -292,6 +324,11 @@ bool lab_valid(const Laboratory *lab) {
                 s->last_improved[j]>s->gen) return false;
         for (unsigned i=0;i<DW_CELLS;i++)
             if (s->cell[i].who.id && !valid_cell(&s->cell[i])) return false;
+#ifdef DW_V2
+        if (s->lib.flags || s->lib.ev.classes>DW_CLASSES) return false;
+        for (unsigned i=0;i<DW_TASKS;i++)
+            if (s->lib.skill[i].who.id && !valid_cell(&s->lib.skill[i])) return false;
+#endif
     }
     for (unsigned j=0;j<DW_RECORDS;j++) {
         const Record *r=lab->records+j;

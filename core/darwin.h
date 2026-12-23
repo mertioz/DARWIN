@@ -6,7 +6,11 @@
 
 /* Every constant affecting persisted state is covered by VERSION. No pointers
    or allocator state are persisted. Both supported ABIs are little endian. */
+#ifdef DW_V2
+#define DW_VERSION 0x00020000u
+#else
 #define DW_VERSION 0x00010001u
+#endif
 #define DW_SEED 0x6d31ac47u
 #define DW_NODES 28
 #define DW_MEM 4
@@ -60,13 +64,20 @@ typedef struct {
     uint16_t acc[DW_TASKS], mean;
 } Score;
 /* Mutations are data only. id and parents identify actual evaluated births. */
-enum Birth { FOUNDER, IMMIGRANT, REWIRE, OPERATOR, GROW, SHRINK, OUTPUT, SWITCH, GRAFT, BURST, N_BIRTH };
+enum Birth { FOUNDER, IMMIGRANT, REWIRE, OPERATOR, GROW, SHRINK, OUTPUT, SWITCH, GRAFT, BURST,
+#ifdef DW_V2
+             INDUCE, RECALL, COMPOSE, LATCH,
+#endif
+             N_BIRTH };
 typedef struct {
     uint64_t id, root, donor, trail[DW_TRAIL];
     Genome g;
     uint8_t birth, cost, used, registers;
 } Individual;
 typedef struct { Individual who; Score train; } Cell;
+#ifdef DW_V2
+#include "../v2/library.h"
+#endif
 typedef struct {
     Cell cell[DW_CELLS];
     uint64_t gen, births, evals, promotions, refreshes, restarts, grafts, inherited;
@@ -74,6 +85,9 @@ typedef struct {
     uint32_t record[DW_FOCI], rng, seed;
     uint16_t best[DW_FOCI];
     uint8_t arm, control;
+#ifdef DW_V2
+    Library lib;
+#endif
 } Island;
 typedef struct {
     uint64_t epoch, generation, evals, promotions, restarts, stale, grafts, inherited;
@@ -81,6 +95,9 @@ typedef struct {
     Cell champions[DW_FOCI];
     Score iid[DW_FOCI], ood[DW_FOCI];
     uint16_t no_memory[DW_FOCI];
+#ifdef DW_V2
+    Evidence evidence;
+#endif
 } Survey;
 typedef struct {
     uint64_t serial;
@@ -99,6 +116,12 @@ typedef struct {
     uint64_t prepared;
     uint32_t seed;
     bool valid;
+#ifdef DW_V2
+    Deck anchors[2], augmented[2];
+    uint64_t window;
+    uint32_t anchor_seed;
+    bool anchored;
+#endif
 } Workspace;
 typedef struct {
     uint32_t magic, version, size, crc;
@@ -122,6 +145,9 @@ typedef struct {
     uint32_t bench_crc[DW_ARM], bench_us, bench_evals, busy_us[DW_ARM], wall_us;
     uint32_t flash_slot, valid_slots, flash_crc, uart_errors, boot_reason;
     uint32_t stack_used[DW_ARM];
+#ifdef DW_V2
+    uint64_t engine_us[DW_ARM];
+#endif
     uint32_t led_on, led_checks, led_errors, catalog_crc, catalog_us;
     Sound audio;
 } Hardware;

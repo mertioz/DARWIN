@@ -14,6 +14,12 @@
 #include <string.h>
 
 #define ASSESSMENT_DIGEST 0x538b155bu
+#ifdef DW_V2
+#define TREATMENT_DIGEST 0x6873ef12u
+_Static_assert(sizeof(Laboratory)==100200,"Protocol and backup size");
+#else
+#define TREATMENT_DIGEST ASSESSMENT_DIGEST
+#endif
 #define CATALOG_DIGEST 0xfe3434a7u
 #define SAVE_MS UINT64_C(1800000)
 #define MIN_SAVE_MS UINT64_C(30000)
@@ -86,9 +92,14 @@ static void advance(unsigned n) {
     __atomic_store_n(&pending,n,__ATOMIC_RELEASE);
     __sev();
     island_steps(lab.island,work,n);
-    interval_busy[0]+=time_us_32()-start;
+    uint32_t first_busy=time_us_32()-start;
+    interval_busy[0]+=first_busy;
     wait_core1();
     interval_busy[1]+=second_busy;
+#ifdef DW_V2
+    hw.engine_us[0]+=first_busy;
+    hw.engine_us[1]+=second_busy;
+#endif
     lab.active_us+=time_us_32()-start;
 }
 
@@ -350,6 +361,9 @@ int main(void) {
     multicore_launch_core1(core1);
     wait_core1();
     benchmark();
+#ifdef DW_V2
+    hw.engine_us[0]=hw.engine_us[1]=0;
+#endif
 #ifdef DW_TRIAL
     bool restored=false;
 #else
@@ -362,7 +376,7 @@ int main(void) {
     }
     boot_base=lab.uptime_ms; lab.boots++;
     if (hw.watchdog) lab.failures++;
-    startup_ok=hw.bench_crc[0]==ASSESSMENT_DIGEST && hw.bench_crc[1]==ASSESSMENT_DIGEST &&
+    startup_ok=hw.bench_crc[0]==TREATMENT_DIGEST && hw.bench_crc[1]==ASSESSMENT_DIGEST &&
                hw.catalog_crc==CATALOG_DIGEST;
     if (!startup_ok) {
         lab.failures++; lab.paused=1;

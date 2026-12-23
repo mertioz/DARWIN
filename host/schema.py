@@ -3,11 +3,13 @@ import hashlib
 import json
 import struct
 import zlib
+from pathlib import Path
 
-VERSION=65537
+V2=Path(__file__).with_name('cumulative.py').is_file()
+VERSION=131072 if V2 else 65537
 SEED=0x6d31ac47
 BENCH=0x538b155b
-SIZE=89432
+SIZE=100200 if V2 else 89432
 PERIOD=32768
 ARMS=2
 CAPACITY=12
@@ -53,8 +55,11 @@ def decode_genome(encoded):
 def status(data):
     require(data['type']=='status' and data['version']==VERSION and data['seed']==SEED)
     require(data['period']==PERIOD and data['capacity']==CAPACITY and data['state_bytes']==SIZE)
-    require(data['bench_crc']==[BENCH,BENCH] and data['sys_hz']==150000000)
-    if data.get('firmware')=='1.4.0':
+    require(data['bench_crc']==[0x6873ef12 if V2 else BENCH,BENCH] and data['sys_hz']==150000000)
+    if V2:
+        require(data.get('firmware')=='2.0.0')
+        vector(data['engine_us'],2,(1<<63)-1)
+    if V2 or data.get('firmware')=='1.4.0':
         require(data['audit_revision']==2 and data['catalog_crc']==0xfe3434a7)
         integer(data['catalog_us'])
     require(0<data['program_bytes']<=524288 and len(data['arms'])==2)
@@ -63,8 +68,8 @@ def status(data):
         integer(data[k])
     vector(data['busy_us'],2,0xffffffff)
     vector(data['stack_used'],2,4096)
-    integer(data['valid_slots'],24)
-    integer(data['slot'],24)
+    integer(data['valid_slots'],4 if V2 else 24)
+    integer(data['slot'],4 if V2 else 24)
     integer(data['paused'],1)
     if 'audio' in data:
         a=data['audio']
@@ -99,11 +104,24 @@ def record(data,serial):
         require(prev is None or prev==match)
         prev=match
         require(len(a['leaders'])==8)
+        if V2:
+            e=a['evidence']
+            vector(e['source'],7,(1<<63)-1)
+            vector(e['anchor'],6)
+            for key in ('checks','writes','links','imports','guided','signatures','visits'):
+                integer(e[key])
+            integer(e['classes'],48)
+            integer(e['mask'],127)
+            integer(e['support'],65535)
+            for key in ('prediction','naive'):
+                integer(e[key],0xffffffff)
+            require(e['mask']==sum(1<<j for j,x in enumerate(e['source']) if x))
+            require(e['writes']<=e['checks'] and e['signatures']==(a['epoch'] if not side else 0))
         for q in a['leaders']:
             c=q['cell']
             genome=decode_genome(c['g'])
             require(integer(c['used'],genome['n'])+integer(c['reg'],15).bit_count()==integer(c['cost'],32))
-            integer(c['birth'],9)
+            integer(c['birth'],13 if V2 and not side else 9)
             require(integer(c['id'])>0 and integer(c['root'])>0)
             vector(c['trail'],5,(1<<63)-1)
             for identity in [c['id'],c['root'],integer(c['donor']),*c['trail']]:

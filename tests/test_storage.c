@@ -21,12 +21,14 @@ static void point(void) {
 }
 void flash_range_erase(uint32_t offset,size_t n) {
     assert(offset>=SLOT_START && offset%FLASH_SECTOR_SIZE==0);
+    assert(offset+n<=SLOT_START+SLOT_COUNT*DW_SLOT_BYTES);
     assert(offset+n<=sizeof(test_flash) && n==FLASH_SECTOR_SIZE);
     memset(test_flash+offset,0xff,n/2); point();
     memset(test_flash+offset+n/2,0xff,n/2); point();
 }
 void flash_range_program(uint32_t offset,const uint8_t *input,size_t n) {
     assert(offset>=SLOT_START && offset%FLASH_PAGE_SIZE==0);
+    assert(offset+n<=SLOT_START+SLOT_COUNT*DW_SLOT_BYTES);
     assert(offset+n<=sizeof(test_flash) && n%FLASH_PAGE_SIZE==0);
     for (unsigned i=0;i<n;i++) {
         assert((test_flash[offset+i]&input[i])==input[i]);

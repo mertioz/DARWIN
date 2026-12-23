@@ -43,6 +43,16 @@ static void write_survey(Writer out,const Survey *s) {
          "\"restarts\":%llu,\"stale\":%llu,\"grafts\":%llu,\"inherited\":%llu,",
          U(s->epoch),U(s->generation),U(s->evals),U(s->promotions),U(s->restarts),U(s->stale),
          U(s->grafts),U(s->inherited));
+#ifdef DW_V2
+    const Evidence *e=&s->evidence;
+    emit(out,"\"evidence\":{\"checks\":%llu,\"writes\":%llu,\"links\":%llu,\"imports\":%llu,"
+         "\"guided\":%llu,\"signatures\":%llu,\"visits\":%llu,\"prediction\":%u,\"naive\":%u,"
+         "\"support\":%u,\"classes\":%u,\"mask\":%u,",U(e->checks),U(e->writes),U(e->links),U(e->imports),
+         U(e->guided),U(e->signatures),U(e->visits),L(e->prediction),L(e->naive),L(e->support),L(e->classes),L(e->mask));
+    emit(out,"\"source\":[%llu,%llu,%llu,%llu,%llu,%llu,%llu],\"anchor\":[%u,%u,%u,%u,%u,%u]},",
+         U(e->source[0]),U(e->source[1]),U(e->source[2]),U(e->source[3]),U(e->source[4]),U(e->source[5]),U(e->source[6]),
+         L(e->anchor[0]),L(e->anchor[1]),L(e->anchor[2]),L(e->anchor[3]),L(e->anchor[4]),L(e->anchor[5]));
+#endif
     emit(out,"\"table\":%u,\"held\":%u,\"families\":[%u,%u,%u,%u],\"unique\":%u,"
          "\"filled\":%u,\"audit_seed\":%u,\"leaders\":[",
          L(s->table),L(s->held),L(s->families[0]),L(s->families[1]),L(s->families[2]),
@@ -65,7 +75,12 @@ void write_record(const Record *record,Writer out) {
 }
 void write_status(const Laboratory *lab,const Hardware *hw,Writer out) {
     uint64_t gen=lab->island[0].gen;
-    emit(out,"{\"firmware\":\"1.4.0\",\"audit_revision\":2,\"depth_budget\":%u,"
+#ifdef DW_V2
+    emit(out,"{\"firmware\":\"2.0.0\",\"engine_us\":[%llu,%llu],",U(hw->engine_us[0]),U(hw->engine_us[1]));
+#else
+    emit(out,"{\"firmware\":\"1.4.0\",");
+#endif
+    emit(out,"\"audit_revision\":2,\"depth_budget\":%u,"
          "\"led\":%u,\"led_checks\":%u,\"led_errors\":%u,",
          challenge_depth(gen ? (gen-1)/DW_EPOCH : 0),L(hw->led_on),L(hw->led_checks),L(hw->led_errors));
     emit(out,"\"catalog_crc\":%u,\"catalog_us\":%u,",L(hw->catalog_crc),L(hw->catalog_us));

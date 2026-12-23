@@ -9,12 +9,19 @@ import tarfile
 import time
 from pi import ROOT,send,ssh
 
-def package():
+def package(v2=False,seal=False):
     buf=io.BytesIO()
     host=ROOT/'host'
     paths=sorted(p for p in host.rglob('*') if p.is_file() and p.suffix in
                  ('.py','.js','.css','.svg','.html','.woff2') and '__pycache__' not in p.parts)
     with tarfile.open(fileobj=buf,mode='w') as archive:
+        if v2:
+            for name in (['cumulative.py','seal.py'] if seal else ['cumulative.py']):
+                data=(ROOT/'v2'/name).read_bytes() if name=='seal.py' else b'# Isolated V2 release\n'
+                member=tarfile.TarInfo(name)
+                member.size=len(data)
+                member.mode=0o640
+                archive.addfile(member,io.BytesIO(data))
         for path in paths:
             relative=path.relative_to(host).as_posix()
             if not re.fullmatch(r'[a-z0-9._/-]+',relative) or '..' in relative:
@@ -42,9 +49,9 @@ def keyfile():
         local.parent.mkdir(exist_ok=True)
         local.write_bytes(remote)
 
-def deploy(initial=False):
+def deploy(initial=False,v2=False,seal=False):
     keyfile()
-    pkg,sha=package()
+    pkg,sha=package(v2,seal)
     tag='r-'+sha[:16]
     print('Release',tag,sha)
     stage=f'''set -eu
@@ -91,4 +98,4 @@ readlink current
 ''').decode())
 
 if __name__=='__main__':
-    deploy('--initial' in sys.argv)
+    deploy('--initial' in sys.argv,'--v2' in sys.argv)

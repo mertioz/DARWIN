@@ -30,6 +30,8 @@ def run(tag,retry=False):
         (folder/name).write_text(json.dumps(obj,indent=2)+'\n',encoding='ascii')
     with Client() as client:
         before=wait_status(client,lambda s:s['online'] and not s['cooldown'] and not s['status'].get('audio',{}).get('busy'))
+        if before['status']['version']!=65537:
+            raise RuntimeError('This upgrade tool only handles V1. See v2/README.md.')
         if retry:
             previous=json.loads((folder/'paused.json').read_text('ascii'))['status']
             if not before['status']['paused'] or previous['crc']!=before['status']['crc']:

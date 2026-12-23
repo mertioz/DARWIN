@@ -18,6 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/native.py --cc ${{ matrix.cc }} --test
+      - run: python3 tools/native.py --cc ${{ matrix.cc }} --v2 --test
       - run: build/host/lab run 0x6d31ac47 128 > build/short.ndjson
       - run: sha256sum --check data/SHA256SUMS
       - run: python3 -m unittest discover -s tests -p 'test_*.py' -v

@@ -56,6 +56,9 @@ int main(int argc,char **argv) {
         if (strcmp(argv[1],"run") && strcmp(argv[1],"random")) return 2;
         uint32_t seed=(uint32_t)number(argv[2]);
         lab_init(&lab,work,seed);
+#ifdef DW_V2
+        if (argc>4) lab.island[0].lib.flags=(uint32_t)number(argv[4]);
+#endif
         if (!strcmp(argv[1],"random")) {
             /* Cold-start evolution on arm B, uniform proposals on arm A. */
             lab.island[0].control=1;

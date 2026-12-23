@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 from observatory import key,tunnel,local_port
 
 def run(preview=False,controls=False):
-    results=ROOT/'build/browser' if preview else ROOT/'results/browser'
+    results=ROOT/'build/browser' if preview else ROOT/('results/v2/browser' if '--v2' in sys.argv else 'results/browser')
     results.mkdir(parents=True,exist_ok=True)
     errors=[]
     checks=[]
@@ -115,7 +115,7 @@ def run(preview=False,controls=False):
             page.locator('[data-backup]').first.wait_for()
             snap('06-backups')
             raw=get_download('[data-backup]','recovery.dwn')
-            assert len(raw)==89688
+            assert len(raw)==(100456 if '--v2' in sys.argv else 89688)
             print('Snapshot download SHA256',hashlib.sha256(raw).hexdigest())
             choose('system','Système')
             page.locator('#soundPanel').wait_for()
@@ -171,6 +171,7 @@ def run(preview=False,controls=False):
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     args.add_argument('--preview',action='store_true')
+    args.add_argument('--v2',action='store_true')
     args.add_argument('--save',action='store_true')
     options=args.parse_args()
     run(options.preview,options.save)

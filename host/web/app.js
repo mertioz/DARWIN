@@ -27,7 +27,7 @@ const TASKS=[
     "Un seul programme résout les sept épreuves. Chaque épreuve pèse le même poids dans la moyenne."
 ];
 const FAMILIES=['Combinatoire','Automate','Seuils','Hybride'];
-const BIRTH=['Fondateur','Immigration','Reconnexion','Opérateur','Ajout de porte','Retrait de porte','Sortie ou mémoire','Changement de famille','Greffe','Mutations multiples'];
+const BIRTH=['Fondateur','Immigration','Reconnexion','Opérateur','Ajout de porte','Retrait de porte','Sortie ou mémoire','Changement de famille','Greffe','Mutations multiples','Induction','Rappel de structure','Assemblage','Écriture conditionnelle'];
 const COLORS=['#f5f5f5','#969696','#dedede','#757575'];
 const DIAGRAM=['#a6e2ae','#93bbfa','#efbe83','#cca6ed'];
 const SECTIONS=[['overview','Vue d’ensemble','grid'],['experiments','Expériences','chart'],['architectures','Architectures','circuit'],['lineage','Lignées','branch'],['archive','Archives','archive'],['system','Système','chip']];
@@ -68,11 +68,13 @@ const heading=(name,sub='',extra='')=>`<div class="cardHeader"><div><h2>${name}<
 const btn=(action,text,sym='',css='button')=>`<button class="${css}" data-action="${action}">${sym?icon(sym):''}${text}</button>`;
 const link=(page,text)=>`<button class="textBtn" data-page="${page}">${text}${icon('arrow')}</button>`;
 const select=(id,label,pairs,value)=>`<select id="${id}" aria-label="${label}">${pairs.map(([v,name])=>`<option value="${v}" ${String(v)===String(value)?'selected':''}>${name}</option>`).join('')}</select>`;
-const armSelector=()=>`<div class="segment" aria-label="Branche">${['A · Héritage','B · Témoin'].map((t,i)=>`<button class="arm${i}" data-arm="${i}" aria-pressed="${state.arm===i}">${t}</button>`).join('')}</div>`;
+const cumulative=()=>state.info?.status?.version===131072;
+const names=()=>cumulative()?['A · V2 cumulative','B · V1 héritage']:['A · Héritage','B · Témoin'];
+const armSelector=()=>`<div class="segment" aria-label="Branche">${names().map((t,i)=>`<button class="arm${i}" data-arm="${i}" aria-pressed="${state.arm===i}">${t}</button>`).join('')}</div>`;
 const taskSelector=()=>select('focus','Programme à examiner',[7,0,1,2,3,4,5,6].map(i=>[i,NAMES[i]]),state.focus);
-const legend=(a='A · Héritage',b='B · Témoin')=>`<div class="legend"><span><i class="a"></i>${a}</span><span><i class="b dash"></i>${b}</span></div>`;
+const legend=(a=names()[0],b=names()[1])=>`<div class="legend"><span><i class="a"></i>${a}</span><span><i class="b dash"></i>${b}</span></div>`;
 const state={page:'overview',arm:0,focus:7,window:50,signal:'ood',info:null,latest:null,series:[],picked:null,pinned:null,gate:null,history:null,mode:'milestones',phase:'all',since:null,extra:{},busy:false};
-const armName=()=>state.arm?'B · Témoin':'A · Héritage';
+const armName=()=>names()[state.arm];
 const active=()=>state.picked||state.inspection||state.latest;
 const completedTransfers=()=>(state.extra.transfer||[]).filter(s=>s.epoch>=2&&s.epoch<Math.floor(state.info.status.gen/32768)&&s.epoch<1024);
 const branch=()=>active()?.arms[state.arm];
@@ -410,6 +412,20 @@ function lineage(){
     </section>`:''}</div>`;
 }
 
+function library(a){
+    const e=a.evidence;
+    if(!cumulative()||!e)return '';
+    const n=e.source.filter(Boolean).length;
+    return `<div class="pair"><section class="card">${heading('Bibliothèque du Pico','Branche A · depuis le démarrage de l’expérience')}
+        ${row('Consolidations temporelles',fmt(e.writes))}${row('Contrôles sur séquences fixes',fmt(e.checks))}
+        ${row('Parents tirés de la réserve',fmt(e.visits))}${row('Classes spectrales',fmt(e.classes)+' / 48')}
+        ${row('Défis guidés par la bibliothèque',fmt(e.guided))}</section>
+        <section class="card">${heading('Assemblage des compétences','Un programme de 28 portes au maximum')}
+        ${row('Assemblages évalués',fmt(e.links))}${row('Modules intégrés au total',fmt(e.imports))}
+        ${row('Sources directes du généraliste',n?fmt(n):'Aucun assemblage direct')}
+        <p class="note">${n?e.source.map((id,i)=>id?NAMES[i]+' n° '+fmt(id):'').filter(Boolean).join(' · '):'Un descendant peut conserver des fragments de ses ancêtres.'}</p>
+        </section></div>`;
+}
 function experiments(){
     const a=state.latest.arms[0],b=state.latest.arms[1];
     const transfer=completedTransfers();
@@ -423,11 +439,12 @@ function experiments(){
       `<div class="stack"><div class="grid">
       <section class="card chartCard">${heading('Apprentissage du défi variable','Spécialistes · 128 générations après le changement')}
        ${legend()}<div class="chart" id="plot" tabindex="0" aria-label="Scores de transfert par cycle"></div><div class="chartHint" id="chartHint"></div></section>
-      <section class="card">${heading('Différence appariée','Héritage moins témoin')}
+      <section class="card">${heading('Différence appariée',cumulative()?'V2 moins V1':'Héritage moins témoin')}
        <div class="big ${avg(diff)>0?'a':''}">${delta(avg(diff))}</div><p class="note">Moyenne des ${diff.length} derniers cycles terminés retenus.</p>
        <div class="stackGap"></div>${row('Avantage A',fmt(gains))}${row('Égalité',fmt(diff.length-gains-losses))}${row('Avantage B',fmt(losses))}
        <p class="note">Fenêtre descriptive de 512 relevés au plus, entre les cycles 2 et 1 023. Une table peut réapparaître. Le rapport traite à part les premières rencontres.</p>
       </section></div>
+      ${library(a)}
       <section class="card">${heading('Effet de la mémoire',`Dernier relevé · génération ${fmt(a.gen)} · une sélection par ligne`,btn('exportRecord','Relevé JSON','download','textBtn'))}
        <div class="tableArea"><table><thead><tr><th>Programme</th><th>Test A</th><th>Test B</th><th>A − B</th><th>Mémoire A</th><th>Mémoire B</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
        <p class="note">Chaque spécialiste est évalué sur son épreuve. La dernière ligne est la moyenne des sept scores d’un programme unique. Les colonnes mémoire comparent le programme à lui-même, registres bloqués à zéro. Un écart négatif est possible.</p>
@@ -508,7 +525,7 @@ async function setAudio(choice){
 function system(){
     const info=state.info,s=info.status,h=info.host,cpu=s.busy_us.map(x=>s.wall_us?fr(100*x/s.wall_us,1)+' %':'—');
     const events=state.extra.events||[],samples=state.extra.health||[];
-    const types={audit_v2:'Recalcul des tests sur huit lots',export_error:'Erreur de copie du programme',start:'Démarrage du service',connected:'Pico connecté',offline:'Collecteur en attente',backup:'Copie vérifiée',pause:'Pause',resume:'Reprise',save:'Sauvegarde manuelle',gap:'Relevés manquants',archive_error:'Erreur de copie',rewind:'Retour au point de reprise',reboot:'Redémarrage du Pico',upgrade:'Mise à jour du service',trim:'Rotation des données',sound_setting:'Réglage sonore',discovery:'Découverte archivée',review_error:'Vérification en échec',sound_complete:'Signal terminé',sound_playing:'Signal lancé',sound_stopped:'Signal arrêté',sound_uncertain:'Signal non confirmé',sound_rejected:'Signal refusé'};
+    const types={start_v2:'Démarrage V2',audit_v2:'Recalcul des tests sur huit lots',export_error:'Erreur de copie du programme',start:'Démarrage du service',connected:'Pico connecté',offline:'Collecteur en attente',backup:'Copie vérifiée',pause:'Pause',resume:'Reprise',save:'Sauvegarde manuelle',gap:'Relevés manquants',archive_error:'Erreur de copie',rewind:'Retour au point de reprise',reboot:'Redémarrage du Pico',upgrade:'Mise à jour du service',trim:'Rotation des données',sound_setting:'Réglage sonore',discovery:'Découverte archivée',review_error:'Vérification en échec',sound_complete:'Signal terminé',sound_playing:'Signal lancé',sound_stopped:'Signal arrêté',sound_uncertain:'Signal non confirmé',sound_rejected:'Signal refusé'};
     return title('Système','Ressources mesurées et continuité de l’expérience',btn('update','Actualiser','refresh'))+
         `<div class="stack">
         ${soundPanel()}<div class="pair">
@@ -520,7 +537,7 @@ function system(){
           ${row('RAM statique',`${dataSize(s.ram_static)} / 520 Kio`)}${progress(100*s.ram_static/532480)}
           ${row('Piles utilisées au maximum',s.stack_used.map(dataSize).join(' / '))}
           ${row('Firmware',`${dataSize(s.program_bytes)} / 4 Mio`)}${progress(100*s.program_bytes/4194304)}
-          ${row('Emplacements valides',`${s.valid_slots} / 24`)}
+          ${row('Emplacements valides',`${s.valid_slots} / ${cumulative()?4:24}`)}
           ${row('Dernière sauvegarde',`n° ${s.seq} · ${duration(s.age_ms)}`)}
           ${row('Démarrages enregistrés',fmt(s.boots))}
           ${row('Défauts / erreurs flash',`${s.faults} / ${s.save_errors}`)}
@@ -545,11 +562,12 @@ function system(){
 }
 
 function protocol(){
-    return title('Protocole','Expérience embarquée · version 1')+`<section class="card prose">
+    return title('Protocole','Expérience embarquée · version '+(cumulative()?'2':'1'))+`<section class="card prose">
       <h2>La question étudiée</h2>
       <p>Un programme évolue-t-il plus vite sur une fonction nouvelle s’il hérite de structures sélectionnées sur des problèmes antérieurs ? Le système confronte deux recherches sur le même Pico, sans faire intervenir le Raspberry Pi dans la sélection.</p>
       <h3>Deux branches appariées</h3>
-      <p><b class="a">A · Héritage</b> conserve ses niches à chaque nouveau cycle et les réévalue. <b class="b">B · Témoin</b> repart de la même population initiale aléatoire que celle ajoutée à A. Le cycle 0 est identique dans les deux branches. Elles soumettent ensuite huit programmes par génération. Les réexamens peuvent coûter davantage à A.</p>
+      ${cumulative()?`<p><b class="a">A · V2 cumulative</b> protège ses spécialistes et réunit leurs graphes dans un seul circuit. <b class="b">B · V1 héritage</b> applique la recherche héritante de la version 1.4.0. Les deux branches conservent leurs niches. Elles reçoivent les mêmes fondateurs et huit propositions par génération.</p>
+      <p>Pour les tables statiques, A propose 70 complétions équilibrées à partir des 24 réponses visibles. Le classement tient compte des structures spectrales estimées dans les cycles précédents. Une évaluation spécialisée peut ne mesurer qu’une épreuve. Les décisions différées de A incluent des séquences d’entraînement à trois pas et des contrôles à six pas.</p>`:`<p><b class="a">A · Héritage</b> conserve ses niches à chaque nouveau cycle et les réévalue. <b class="b">B · Témoin</b> repart de la même population initiale aléatoire que celle ajoutée à A. Le cycle 0 est identique dans les deux branches. Elles soumettent ensuite huit programmes par génération. Les réexamens peuvent coûter davantage à A.</p>`}
       <h3>Sept épreuves</h3><ol>${NAMES.slice(0,7).map((name,i)=>`<li><b>${name}.</b> ${TASKS[i]}</li>`).join('')}</ol>
       <h2>Ce que mesurent les scores</h2>
       <p>Les candidats répondent par un bit. Les taux de bonnes réponses vont de 0 à 100 %. La référence de choix uniformément aléatoire est 50 % en espérance. Un généraliste est un seul programme évalué sur les sept épreuves, avec une moyenne à poids égaux. Chaque spécialiste est sélectionné pour sa propre tâche.</p>

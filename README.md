@@ -1,5 +1,11 @@
 # DARWIN
 
+## Expérience cumulative V2
+
+La [documentation V2](v2/README.md) décrit le moteur 2.0.0, les essais de conservation et de transfert, la séparation des états flash et le retour à l'expérience V1. Pour lancer les tests natifs de la V2, utiliser `python tools/native.py --cc clang --v2 --test`. Les commandes sans option de version ci-dessous reproduisent la V1.
+
+## Expérience initiale V1.4.0
+
 [![Tests et firmware](https://github.com/mertioz/DARWIN/actions/workflows/ci.yml/badge.svg)](https://github.com/mertioz/DARWIN/actions/workflows/ci.yml)
 [![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-242424)](LICENSE)
 [![Raspberry Pi Pico 2 W](https://img.shields.io/badge/Pico%202%20W-RP2350-242424)](docs/installation.md)

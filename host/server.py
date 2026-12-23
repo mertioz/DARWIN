@@ -96,6 +96,9 @@ class Handler(BaseHTTPRequestHandler):
         if op=='status':
             body=app.info()
             body['release']=RELEASE.name
+        elif op=='legacy' and schema.V2 and (RELEASE/'seal.py').is_file():
+            from seal import piece
+            return self.respond(200,piece(db.home,number('offset',0)),'application/octet-stream')
         elif op=='record':
             body=db.audit(number('serial',app.cursor))
         elif op=='live':
@@ -157,7 +160,8 @@ def main():
         running=False
     signal.signal(signal.SIGTERM,stop)
     signal.signal(signal.SIGINT,stop)
-    observer=Observer('/var/lib/darwin-lab',base)
+    home=Path('/var/lib/darwin-lab')
+    observer=Observer(home/'v2' if schema.V2 else home,base)
     try:
         with Loopback(BIND,Handler) as server:
             server.auth=b'Bearer '+key

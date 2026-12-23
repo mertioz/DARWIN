@@ -62,8 +62,11 @@ class Observer:
         self.last_time=0
         self.last_review=0
         self.gaps=0
-        self.import_initial()
-        apply_verified_v2(self.archive,self.base/'audit-v2.ndjson.gz')
+        if schema.V2:
+            self.note('start_v2',str(self.cursor))
+        else:
+            self.import_initial()
+            apply_verified_v2(self.archive,self.base/'audit-v2.ndjson.gz')
         for r in self.archive.rows('SELECT serial FROM discoveries ORDER BY serial LIMIT 512'):
             try:
                 self.discoveries.preserve(r['serial'])
@@ -153,7 +156,7 @@ class Observer:
             self.review(final)
 
     def review(self,serial):
-        if self.status.get('firmware') not in ('1.3.0','1.3.1','1.4.0'):
+        if self.status.get('firmware') not in ('1.3.0','1.3.1','1.4.0','2.0.0'):
             return
         try:
             self.discoveries.review(serial,self.link.request)
@@ -239,7 +242,7 @@ class Observer:
 
     def control(self,action):
         if action in ('sound-on','sound-off','sound-stop','sound-strong','sound-standard','sound-quiet'):
-            if action=='sound-on' and (not self.online or self.status.get('firmware') not in ('1.3.0','1.3.1','1.4.0')
+            if action=='sound-on' and (not self.online or self.status.get('firmware') not in ('1.3.0','1.3.1','1.4.0','2.0.0')
                                         or self.status.get('audio',{}).get('errors',1)):
                 return {'error':'hardware'}
             result=self.discoveries.set(action[6:])

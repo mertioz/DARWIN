@@ -51,7 +51,7 @@ def execute(file,expected):
         raise ValueError('Wrong SHA-256, stopped')
     with Client() as c:
         pre=c.call('status')
-        if not pre['online'] or pre['status'].get('audit_revision')!=2:
+        if not pre['online'] or pre['status'].get('audit_revision')!=2 or pre['status'].get('version')!=65537:
             raise RuntimeError('An online board with audit revision 2 is required')
         if not pre['status']['paused']:
             if not c.call('pause',post=True).get('ok'):
